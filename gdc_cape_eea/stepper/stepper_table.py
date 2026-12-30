@@ -5,9 +5,19 @@ import ccsdspy
 import numpy as np
 from astropy.table import Table
 
-import gdctb_cape_eea
-from gdctb_cape_eea import _data_directory
-from gdctb_cape_eea.io.file_tools import is_ascii_file
+import gdc_cape_eea
+from gdc_cape_eea import _data_directory
+from gdc_cape_eea.io.file_tools import is_ascii_file
+
+__all__ = [
+    "CURRENT_STEPPER_TABLE_FILE",
+    "StepperTable",
+    "get_stepper_table_for_file",
+    "get_stepper_table_name_for_btabsel",
+    "get_unique_list",
+    "store_boot_packet",
+    "validate_stepper_table",
+]
 
 # Stub "database": boot packet BTABSEL value -> stepper table file name
 # THIS IS OUR DATABASE.
@@ -27,7 +37,7 @@ class StepperTable:
                 f"stepper_table must be a non-empty filename, got {stepper_table!r}"
             )
         self.stepper_table_file = os.path.join(
-            gdctb_cape_eea._calibration_directory, stepper_table
+            gdc_cape_eea._calibration_directory, stepper_table
         )
         self.parse_stepper_table()
         issues = validate_stepper_table(self)
@@ -99,10 +109,10 @@ class StepperTable:
     def parse_old_stepper_table(self):
         """
         Given a calibration, return the calibration structure.
+        DJG says that energies and angles may change.
 
         Parameters
         ----------
-        DJG says that energies and angles may change
         calib_filename: str
             Fully specificied filename of the non-calibrated file (data level < 2)
             0 1
@@ -230,9 +240,7 @@ def get_stepper_table_name_for_btabsel(btabsel: int) -> str:
 def read_btabsel(file_path) -> int:
     """Read BTABSEL from the last packet of a binary boot packet file."""
     pkt = ccsdspy.FixedLength.from_file(
-        os.path.join(
-            gdctb_cape_eea._data_directory, "gdctb_cape-eea_boot_packet_def.csv"
-        )
+        os.path.join(gdc_cape_eea._data_directory, "gdc_cape-eea_boot_packet_def.csv")
     )
     result = pkt.load(file_path)
     return int(result["BTABSEL"][-1])
